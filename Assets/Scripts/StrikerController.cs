@@ -7,15 +7,15 @@ using UnityEngine.UI;
 public class StrikerController : MonoBehaviour
 {
     [Header("Movement Bounds")]
-    public float minX = -2.42f;
-    public float maxX = 2.42f;
-    public float playerOneBaselineZ = -3.55f;
-    public float playerTwoBaselineZ = 3.55f;
+    public float minX = -2.32f;
+    public float maxX = 2.32f;
+    public float playerOneBaselineZ = -3.56f;
+    public float playerTwoBaselineZ = 3.56f;
 
     [Header("Shot Parameters")]
-    public float maxPullBackDistance = 2.6f;
-    public float minPowerToShoot = 0.22f;
-    public float maxLaunchSpeed = 19.5f;
+    public float maxPullBackDistance = 2.5f;
+    public float minPowerToShoot = 0.20f;
+    public float maxLaunchSpeed = 22.0f;
 
     [Header("References")]
     public AimLine aimLine;
@@ -296,6 +296,7 @@ public class StrikerController : MonoBehaviour
 
     public void ResetStriker(bool forPlayerOne)
     {
+        if (stonePhysics != null) stonePhysics.isPocketed = false;
         gameObject.SetActive(true);
         transform.localScale = Vector3.one;
         transform.rotation = Quaternion.identity;
@@ -307,14 +308,18 @@ public class StrikerController : MonoBehaviour
         currentPower01 = 0f;
         currentAimVector = Vector3.zero;
 
-        if (stonePhysics != null) stonePhysics.isPocketed = false;
         if (aimLine != null) aimLine.HideAim();
 
         rb.isKinematic = true;
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
         rb.collisionDetectionMode = CollisionDetectionMode.Discrete;
 
         float startX = FindOpenBaselineX(0f);
-        transform.position = new Vector3(startX, 0.08f, currentBaselineZ);
+        Vector3 resetPos = new Vector3(startX, 0.08f, currentBaselineZ);
+        transform.position = resetPos;
+        rb.position = resetPos;
+        Physics.SyncTransforms();
 
         SyncSliders(startX);
         SetSliderStates(true);

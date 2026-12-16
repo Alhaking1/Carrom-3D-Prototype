@@ -29,9 +29,11 @@ public class GameManager : MonoBehaviour
     public StrikerController strikerController;
     public PowderSystem powderSystem;
     public Camera mainCamera;
+    public RectTransform topSliderPanel;
+    public RectTransform bottomSliderPanel;
 
     [Header("Camera Auto-Fit")]
-    public float boardFullWidth = 10.65f;
+    public float boardFullWidth = 10.95f;
 
     // Turn tracking
     private bool shotInProgress = false;
@@ -39,6 +41,7 @@ public class GameManager : MonoBehaviour
     private bool ownStonePocketedThisTurn = false;
     private bool strikerPocketedThisTurn = false;
     private StonePhysics[] allPieces;
+    private PocketNet[] allPockets;
 
     // Procedural audio
     private AudioSource audioSource;
@@ -73,7 +76,8 @@ public class GameManager : MonoBehaviour
         if (mainCamera == null) mainCamera = Camera.main;
         FitCameraToScreen();
 
-        allPieces = FindObjectsByType<StonePhysics>();
+        allPieces = FindObjectsByType<StonePhysics>(FindObjectsInactive.Include);
+        allPockets = FindObjectsByType<PocketNet>(FindObjectsInactive.Include);
 
         if (powderButton != null) powderButton.onClick.AddListener(CyclePowderLevel);
         if (resetButton != null) resetButton.onClick.AddListener(ResetMatch);
@@ -122,14 +126,48 @@ public class GameManager : MonoBehaviour
         lastScreenH = Screen.height;
 
         float aspect = (float)Screen.width / Mathf.Max(1, Screen.height);
-        float requiredHalfHeight = boardFullWidth * 0.62f;
+        float requiredHalfHeight = boardFullWidth * 0.66f;
         float requiredHalfWidth = boardFullWidth * 0.515f;
 
         float orthoForWidth = requiredHalfWidth / Mathf.Max(0.25f, aspect);
         mainCamera.orthographicSize = Mathf.Max(requiredHalfHeight, orthoForWidth);
 
-        float verticalBias = aspect < 0.75f ? 0.15f : 0f;
+        float verticalBias = aspect < 0.75f ? 0.12f : 0f;
         mainCamera.transform.position = new Vector3(0f, 14f, verticalBias);
+
+        // Snap Top & Bottom striker sliders cleanly right next to the board edges on every screen ratio
+        PositionSlidersNearBoard();
+    }
+
+    private void PositionSlidersNearBoard()
+    {
+        if (mainCamera == null) return;
+        Canvas canvas = topSliderPanel != null ? topSliderPanel.GetComponentInParent<Canvas>() :
+                        (bottomSliderPanel != null ? bottomSliderPanel.GetComponentInParent<Canvas>() : null);
+        if (canvas == null) return;
+
+        RectTransform canvasRect = canvas.GetComponent<RectTransform>();
+        float halfBoardWorld = 5.45f; // outer rim edge
+
+        if (topSliderPanel != null)
+        {
+            Vector3 screenTop = mainCamera.WorldToScreenPoint(new Vector3(0f, 0f, halfBoardWorld));
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenTop, null, out Vector2 localTop))
+            {
+                float halfPanel = topSliderPanel.rect.height * 0.5f;
+                topSliderPanel.anchoredPosition = new Vector2(0f, localTop.y + halfPanel + 14f);
+            }
+        }
+
+        if (bottomSliderPanel != null)
+        {
+            Vector3 screenBot = mainCamera.WorldToScreenPoint(new Vector3(0f, 0f, -halfBoardWorld));
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenBot, null, out Vector2 localBot))
+            {
+                float halfPanel = bottomSliderPanel.rect.height * 0.5f;
+                bottomSliderPanel.anchoredPosition = new Vector2(0f, localBot.y - halfPanel - 14f);
+            }
+        }
     }
 
     public void OnShotFired()
@@ -155,6 +193,18 @@ public class GameManager : MonoBehaviour
             }
         }
 
+        if (!anyMoving && allPockets != null)
+        {
+            for (int i = 0; i < allPockets.Length; i++)
+            {
+                if (allPockets[i] != null && allPockets[i].IsAnimatingSink)
+                {
+                    anyMoving = true;
+                    break;
+                }
+            }
+        }
+
         if (anyMoving)
         {
             restTimer = 0f;
@@ -162,7 +212,7 @@ public class GameManager : MonoBehaviour
         else
         {
             restTimer += Time.deltaTime;
-            if (restTimer >= 0.45f)
+            if (restTimer >= 0.40f)
             {
                 shotInProgress = false;
                 FinishTurn();
@@ -254,6 +304,7 @@ public class GameManager : MonoBehaviour
     public void OnStrikerPocketed()
     {
         strikerPocketedThisTurn = true;
+        ShowBanner("خطأ! سقط المضرب في الحفرة", 2.2f);
     }
 
     public void ResetMatch()
@@ -266,6 +317,19 @@ public class GameManager : MonoBehaviour
         isPlayerOneTurn = true;
         ownStonePocketedThisTurn = false;
         strikerPocketedThisTurn = false;
+
+        if (allPockets != null)
+        {
+            for (int i = 0; i < allPockets.Length; i++)
+            {
+                if (allPockets[i] != null) allPockets[i].CancelAllSinks();
+            }
+        }
+
+        if (allPieces == null || allPieces.Length == 0)
+        {
+            allPieces = FindObjectsByType<StonePhysics>(FindObjectsInactive.Include);
+        }
 
         if (allPieces != null)
         {
@@ -283,6 +347,7 @@ public class GameManager : MonoBehaviour
             strikerController.ResetStriker(true);
         }
 
+        Physics.SyncTransforms();
         ApplyPowderSettings();
         UpdateUI();
         ShowBanner("بدأت مباراة جديدة", 1.8f);

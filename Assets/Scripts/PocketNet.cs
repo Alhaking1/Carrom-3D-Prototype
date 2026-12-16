@@ -9,12 +9,12 @@ public class PocketNet : MonoBehaviour
     public Transform netVisual;
 
     [Header("Spring Deformation")]
-    public float maxStretchDepth = 0.55f;
+    public float maxStretchDepth = 0.50f;
     public float springStiffness = 190f;
     public float springDamping = 9.5f;
 
     [Header("Pocket Capture")]
-    public float captureRadius = 0.54f;
+    public float captureRadius = 0.62f;
 
     private Mesh runtimeMesh;
     private Vector3[] baseVertices;
@@ -26,6 +26,9 @@ public class PocketNet : MonoBehaviour
     private Vector3 swayOffset = Vector3.zero;
     private Vector3 swayVel = Vector3.zero;
     private bool isDeforming = false;
+    private int activeSinks = 0;
+
+    public bool IsAnimatingSink => activeSinks > 0;
 
     private void Awake()
     {
@@ -41,7 +44,6 @@ public class PocketNet : MonoBehaviour
 
         if (netMeshFilter == null) return;
 
-        // Build a procedural woven cotton basket mesh if none assigned or clone existing
         runtimeMesh = CreateCottonBasketMesh(0.54f, 0.46f, 24, 7);
         netMeshFilter.sharedMesh = runtimeMesh;
 
@@ -49,7 +51,6 @@ public class PocketNet : MonoBehaviour
         workingVertices = new Vector3[baseVertices.Length];
         vertexWeights = new float[baseVertices.Length];
 
-        // Compute normalized depth weight (0 at top rim = pinned, 1 at bottom center = max stretch)
         for (int i = 0; i < baseVertices.Length; i++)
         {
             float depth01 = Mathf.Clamp01(-baseVertices[i].y / 0.46f);
@@ -66,11 +67,11 @@ public class PocketNet : MonoBehaviour
 
         Vector3[] verts = new Vector3[vertCount];
         Vector2[] uvs = new Vector2[vertCount];
-        int[] tris = new int[heightSegments * radialSegments * 12]; // Double-sided
+        int[] tris = new int[heightSegments * radialSegments * 12];
 
         for (int y = 0; y <= heightSegments; y++)
         {
-            float v = (float)y / heightSegments; // 0 = top rim, 1 = bottom center
+            float v = (float)y / heightSegments;
             float r = topRadius * Mathf.Cos(v * Mathf.PI * 0.48f);
             float py = -Mathf.Sin(v * Mathf.PI * 0.5f) * depth;
 
@@ -95,11 +96,9 @@ public class PocketNet : MonoBehaviour
                 int i2 = i0 + ringVerts;
                 int i3 = i2 + 1;
 
-                // Inner face (visible from top-down camera!)
                 tris[t++] = i0; tris[t++] = i1; tris[t++] = i2;
                 tris[t++] = i1; tris[t++] = i3; tris[t++] = i2;
 
-                // Outer face
                 tris[t++] = i0; tris[t++] = i2; tris[t++] = i1;
                 tris[t++] = i1; tris[t++] = i2; tris[t++] = i3;
             }
@@ -119,23 +118,19 @@ public class PocketNet : MonoBehaviour
 
         float dt = Mathf.Min(Time.deltaTime, 0.033f);
 
-        // Damped harmonic spring for vertical stretch
         float accel = -springStiffness * springDisp - springDamping * springVel;
         springVel += accel * dt;
         springDisp += springVel * dt;
 
-        // Lateral sway spring
         Vector3 swayAccel = -springStiffness * 0.85f * swayOffset - springDamping * 0.9f * swayVel;
         swayVel += swayAccel * dt;
         swayOffset += swayVel * dt;
 
-        // Apply deformation to cotton net mesh vertices
         for (int i = 0; i < baseVertices.Length; i++)
         {
             float w = vertexWeights[i];
             Vector3 bv = baseVertices[i];
 
-            // Stretch downward + bulge outward slightly in the middle of the basket
             float radialBulge = 1f + Mathf.Clamp(springDisp * 0.35f, -0.15f, 0.25f) * Mathf.Sin(w * Mathf.PI);
             workingVertices[i] = new Vector3(
                 bv.x * radialBulge + swayOffset.x * w,
@@ -147,7 +142,6 @@ public class PocketNet : MonoBehaviour
         runtimeMesh.vertices = workingVertices;
         runtimeMesh.RecalculateNormals();
 
-        // Settle cleanly when spring energy is negligible
         if (Mathf.Abs(springDisp) < 0.001f && Mathf.Abs(springVel) < 0.005f &&
             swayOffset.sqrMagnitude < 0.00001f && swayVel.sqrMagnitude < 0.0001f)
         {
@@ -176,16 +170,14 @@ public class PocketNet : MonoBehaviour
         StonePhysics stone = other.GetComponent<StonePhysics>();
         if (stone == null || stone.isPocketed) return;
 
-        // Ensure stone center is genuinely entering the pocket opening
+        Rigidbody rb = stone.Rb;
+        if (stone.stoneType == "Striker" && rb != null && rb.isKinematic) return;
+
         Vector3 delta = other.transform.position - transform.position;
         delta.y = 0f;
         if (delta.magnitude > captureRadius) return;
 
-        Rigidbody rb = stone.Rb;
         Vector3 entryVel = (rb != null && !rb.isKinematic) ? rb.linearVelocity : Vector3.zero;
-
-        // Ignore striker while still being positioned/aimed kinematically
-        if (stone.stoneType == "Striker" && rb != null && rb.isKinematic) return;
 
         stone.isPocketed = true;
         TriggerNetImpact(entryVel);
@@ -203,7 +195,13 @@ public class PocketNet : MonoBehaviour
             }
         }
 
-        StartCoroutine(SinkStoneAnimation(stone, entryVel));
+        StartCoroutine(SinkStoneAnimation(stone));
+    }
+
+    public void CancelAllSinks()
+    {
+        StopAllCoroutines();
+        activeSinks = 0;
     }
 
     public void TriggerNetImpact(Vector3 incomingVelocity)
@@ -223,8 +221,9 @@ public class PocketNet : MonoBehaviour
         isDeforming = true;
     }
 
-    private IEnumerator SinkStoneAnimation(StonePhysics stone, Vector3 entryVel)
+    private IEnumerator SinkStoneAnimation(StonePhysics stone)
     {
+        activeSinks++;
         Rigidbody rb = stone.Rb;
         if (rb != null)
         {
@@ -239,25 +238,34 @@ public class PocketNet : MonoBehaviour
         Vector3 startScale = tr.localScale;
 
         float elapsed = 0f;
-        float duration = 0.28f;
+        float duration = 0.25f;
 
         while (elapsed < duration)
         {
+            // Abort immediately if the stone/striker was reset mid-animation!
+            if (stone == null || !stone.isPocketed)
+            {
+                activeSinks = Mathf.Max(0, activeSinks - 1);
+                yield break;
+            }
+
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             float easeIn = t * t;
 
-            // Smooth arc into the pocket center & downward into the cotton net
             Vector3 pos = Vector3.Lerp(startPos, pocketCenter, t);
             pos.y = Mathf.Lerp(startPos.y, -0.42f, easeIn);
             tr.position = pos;
 
-            // Gentle tilt & shrink as it drops into the basket
             tr.localScale = Vector3.Lerp(startScale, startScale * 0.45f, easeIn);
             yield return null;
         }
 
-        tr.gameObject.SetActive(false);
-        tr.localScale = Vector3.one;
+        if (stone != null && stone.isPocketed)
+        {
+            tr.gameObject.SetActive(false);
+            tr.localScale = Vector3.one;
+        }
+        activeSinks = Mathf.Max(0, activeSinks - 1);
     }
 }

@@ -8,8 +8,8 @@ PhysicsMaterial:
   m_PrefabAsset: {fileID: 0}
   m_Name: NonePowderMat
   serializedVersion: 2
-  m_DynamicFriction: 0.28
-  m_StaticFriction: 0.3
-  m_Bounciness: 0.56
+  m_DynamicFriction: 0.14
+  m_StaticFriction: 0.16
+  m_Bounciness: 0.6
   m_FrictionCombine: 2
   m_BounceCombine: 0

@@ -13,13 +13,13 @@ public class StonePhysics : MonoBehaviour
 
     [Header("Powder Sliding Tuning")]
     [Tooltip("Coulomb kinetic deceleration (units/s^2) per powder level")]
-    public float noneKineticDecel = 6.2f;
-    public float lightKineticDecel = 3.1f;
-    public float fullKineticDecel = 1.35f;
+    public float noneKineticDecel = 2.65f;
+    public float lightKineticDecel = 1.45f;
+    public float fullKineticDecel = 0.65f;
 
-    public float noneLinearDamping = 2.0f;
-    public float lightLinearDamping = 0.90f;
-    public float fullLinearDamping = 0.38f;
+    public float noneLinearDamping = 0.72f;
+    public float lightLinearDamping = 0.42f;
+    public float fullLinearDamping = 0.18f;
 
     public float stopSpeedThreshold = 0.08f;
 
@@ -139,16 +139,21 @@ public class StonePhysics : MonoBehaviour
 
     public void ResetToInitial()
     {
+        StopAllCoroutines();
         isPocketed = false;
         gameObject.SetActive(true);
         transform.localScale = Vector3.one;
         transform.rotation = Quaternion.identity;
 
         if (rb == null) rb = GetComponent<Rigidbody>();
-        rb.isKinematic = false;
+        rb.isKinematic = true;
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
         transform.position = initialSpawnPos;
+        rb.position = initialSpawnPos;
+        Physics.SyncTransforms();
+
+        rb.isKinematic = false;
         ConfigureRigidbody();
         UpdateFriction();
     }

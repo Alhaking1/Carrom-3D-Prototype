@@ -5,6 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using System.Collections.Generic;
 using System.IO;
 
 public class CarromSceneBuilder : MonoBehaviour
@@ -20,66 +21,77 @@ public class CarromSceneBuilder : MonoBehaviour
 
         Scene newScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-        // 1. Generate & Save High-Resolution Procedural Textures & UI Sprites
-        Texture2D boardTex = SaveTexture(GenerateCarromBoardTexture(2048), "CarromBoardTex.png", false);
+        // 1. Generate & Save High-Resolution Textures & Glassy UI Sprites
+        Texture2D boardTex = SaveTexture(GenerateLightWoodBoardTexture(2048), "CarromBoardTex.png", false);
         Texture2D netTex = SaveTexture(GenerateCottonNetTexture(256), "CottonNetTex.png", true);
-        Texture2D whiteStoneTex = SaveTexture(GenerateStoneTexture(256, new Color(0.96f, 0.92f, 0.85f), new Color(0.75f, 0.57f, 0.22f), new Color(0.45f, 0.37f, 0.27f)), "StoneWhiteTex.png", false);
-        Texture2D blackStoneTex = SaveTexture(GenerateStoneTexture(256, new Color(0.12f, 0.12f, 0.14f), new Color(0.90f, 0.76f, 0.34f), new Color(0.78f, 0.64f, 0.25f)), "StoneBlackTex.png", false);
-        Texture2D queenStoneTex = SaveTexture(GenerateStoneTexture(256, new Color(0.76f, 0.08f, 0.11f), new Color(0.95f, 0.80f, 0.32f), new Color(0.48f, 0.04f, 0.06f)), "StoneQueenTex.png", false);
-        Texture2D strikerTex = SaveTexture(GenerateStoneTexture(256, new Color(0.98f, 0.96f, 0.92f), new Color(0.0f, 0.83f, 0.76f), new Color(0.85f, 0.69f, 0.25f)), "StrikerTex.png", false);
+        Texture2D whiteStoneTex = SaveTexture(GenerateStoneTexture(256, new Color(0.98f, 0.95f, 0.88f), new Color(0.78f, 0.57f, 0.18f), new Color(0.45f, 0.34f, 0.22f)), "StoneWhiteTex.png", false);
+        Texture2D blackStoneTex = SaveTexture(GenerateStoneTexture(256, new Color(0.11f, 0.11f, 0.13f), new Color(0.92f, 0.76f, 0.30f), new Color(0.80f, 0.64f, 0.22f)), "StoneBlackTex.png", false);
+        Texture2D queenStoneTex = SaveTexture(GenerateStoneTexture(256, new Color(0.80f, 0.08f, 0.12f), new Color(0.98f, 0.82f, 0.30f), new Color(0.50f, 0.04f, 0.06f)), "StoneQueenTex.png", false);
+        Texture2D strikerTex = SaveTexture(GenerateStoneTexture(256, new Color(0.99f, 0.98f, 0.95f), new Color(0.0f, 0.84f, 0.78f), new Color(0.88f, 0.70f, 0.22f)), "StrikerTex.png", false);
         Texture2D powderOverlayTex = SaveTexture(GeneratePowderOverlayTexture(512), "PowderOverlayTex.png", true);
         Texture2D shadowTex = SaveTexture(GenerateShadowDiscTexture(128), "ShadowDiscTex.png", true);
 
-        Sprite knobSprite = SaveSprite(GenerateCircularKnobTexture(128), "SliderKnobTex.png", false);
-        Sprite trackSprite = SaveSprite(GeneratePillTexture(256, 48, new Color(0.22f, 0.21f, 0.20f, 1f), new Color(0.84f, 0.69f, 0.25f, 0.55f)), "SliderTrackTex.png", true);
+        Sprite knobSprite = SaveSprite(GenerateCircularKnobTexture(128), "SliderKnobTex.png", false, Vector4.zero);
+        Sprite trackSprite = SaveSprite(GenerateGlassPanelTexture(320, 64, 30,
+            new Color(0.08f, 0.16f, 0.25f, 0.92f), new Color(0.05f, 0.10f, 0.17f, 0.95f),
+            new Color(0.20f, 0.88f, 0.85f, 0.85f), new Color(0.02f, 0.04f, 0.08f, 0.9f)), "SliderTrackTex.png", true, new Vector4(30, 16, 30, 16));
+        Sprite glassPanelSprite = SaveSprite(GenerateGlassPanelTexture(256, 128, 28,
+            new Color(0.09f, 0.16f, 0.26f, 0.88f), new Color(0.05f, 0.10f, 0.18f, 0.92f),
+            new Color(0.45f, 0.85f, 0.95f, 0.55f), new Color(0.02f, 0.05f, 0.10f, 0.85f)), "GlassPanelTex.png", true, new Vector4(30, 30, 30, 30));
+        Sprite cyanBtnSprite = SaveSprite(GenerateGlassPanelTexture(256, 96, 26,
+            new Color(0.06f, 0.76f, 0.74f, 0.96f), new Color(0.02f, 0.44f, 0.52f, 0.98f),
+            new Color(0.65f, 0.98f, 0.95f, 0.90f), new Color(0.01f, 0.22f, 0.28f, 1.0f)), "GlassBtnCyan.png", true, new Vector4(28, 24, 28, 24));
+        Sprite crimsonBtnSprite = SaveSprite(GenerateGlassPanelTexture(256, 96, 26,
+            new Color(0.88f, 0.20f, 0.26f, 0.96f), new Color(0.54f, 0.07f, 0.12f, 0.98f),
+            new Color(1.0f, 0.65f, 0.68f, 0.90f), new Color(0.30f, 0.03f, 0.06f, 1.0f)), "GlassBtnCrimson.png", true, new Vector4(28, 24, 28, 24));
 
-        // 2. Create Matte / Satin Materials (Zero metallic glare!)
-        Material boardMat = CreateAndSaveMaterial("BoardMat", Color.white, boardTex, 0.0f, 0.06f, false, true);
-        Material frameMat = CreateAndSaveMaterial("FrameMat", new Color(0.065f, 0.055f, 0.050f), null, 0.0f, 0.10f, false, true);
-        Material goldMat = CreateAndSaveMaterial("GoldMat", new Color(0.85f, 0.70f, 0.26f), null, 0.12f, 0.35f, false, false);
-        Material pitMat = CreateAndSaveMaterial("PocketPitMat", new Color(0.015f, 0.015f, 0.015f), null, 0.0f, 0.05f, false, true);
-        Material whiteStoneMat = CreateAndSaveMaterial("WhiteStoneMat", Color.white, whiteStoneTex, 0.0f, 0.16f, false, true);
-        Material blackStoneMat = CreateAndSaveMaterial("BlackStoneMat", Color.white, blackStoneTex, 0.0f, 0.18f, false, true);
-        Material queenMat = CreateAndSaveMaterial("QueenMat", Color.white, queenStoneTex, 0.0f, 0.20f, false, true);
-        Material strikerMat = CreateAndSaveMaterial("StrikerMat", Color.white, strikerTex, 0.0f, 0.22f, false, true);
-        Material netMat = CreateAndSaveUnlitMaterial("CottonNetMat", new Color(0.95f, 0.93f, 0.88f, 0.95f), netTex);
-        Material shadowMat = CreateAndSaveUnlitMaterial("ShadowDiscMat", new Color(0f, 0f, 0f, 0.55f), shadowTex);
-        Material powderOverlayMat = CreateAndSaveUnlitMaterial("PowderOverlayMat", new Color(0.95f, 0.93f, 0.88f, 0.11f), powderOverlayTex);
+        // 2. Materials (Warm Light Wood Board, Rosewood Rounded Frame, Zero Harsh Glare)
+        Material boardMat = CreateAndSaveMaterial("BoardMat", Color.white, boardTex, 0.0f, 0.08f, false, true);
+        Material frameMat = CreateAndSaveMaterial("FrameMat", new Color(0.27f, 0.13f, 0.075f), null, 0.0f, 0.26f, false, true);
+        Material goldMat = CreateAndSaveMaterial("GoldMat", new Color(0.90f, 0.74f, 0.26f), null, 0.15f, 0.38f, false, false);
+        Material pitMat = CreateAndSaveMaterial("PocketPitMat", new Color(0.02f, 0.02f, 0.02f), null, 0.0f, 0.05f, false, true);
+        Material whiteStoneMat = CreateAndSaveMaterial("WhiteStoneMat", Color.white, whiteStoneTex, 0.0f, 0.18f, false, true);
+        Material blackStoneMat = CreateAndSaveMaterial("BlackStoneMat", Color.white, blackStoneTex, 0.0f, 0.20f, false, true);
+        Material queenMat = CreateAndSaveMaterial("QueenMat", Color.white, queenStoneTex, 0.0f, 0.22f, false, true);
+        Material strikerMat = CreateAndSaveMaterial("StrikerMat", Color.white, strikerTex, 0.0f, 0.24f, false, true);
+        Material netMat = CreateAndSaveUnlitMaterial("CottonNetMat", new Color(0.97f, 0.95f, 0.90f, 0.95f), netTex);
+        Material shadowMat = CreateAndSaveUnlitMaterial("ShadowDiscMat", new Color(0f, 0f, 0f, 0.52f), shadowTex);
+        Material powderOverlayMat = CreateAndSaveUnlitMaterial("PowderOverlayMat", new Color(0.98f, 0.96f, 0.92f, 0.11f), powderOverlayTex);
 
-        // 3. Authentic Wood & Acrylic Physics Materials
-        PhysicsMaterial wallPhysMat = CreateAndSavePhysicsMaterial("WallPhysMat", 0.05f, 0.05f, 0.72f, PhysicsMaterialCombine.Average);
-        PhysicsMaterial nonePowderMat = CreateAndSavePhysicsMaterial("NonePowderMat", 0.28f, 0.30f, 0.56f, PhysicsMaterialCombine.Average);
-        PhysicsMaterial lightPowderMat = CreateAndSavePhysicsMaterial("LightPowderMat", 0.10f, 0.12f, 0.65f, PhysicsMaterialCombine.Average);
-        PhysicsMaterial fullPowderMat = CreateAndSavePhysicsMaterial("FullPowderMat", 0.025f, 0.03f, 0.70f, PhysicsMaterialCombine.Average);
+        // 3. Authentic Balanced Wood/Acrylic Physics Materials
+        PhysicsMaterial wallPhysMat = CreateAndSavePhysicsMaterial("WallPhysMat", 0.04f, 0.04f, 0.74f, PhysicsMaterialCombine.Average);
+        PhysicsMaterial nonePowderMat = CreateAndSavePhysicsMaterial("NonePowderMat", 0.14f, 0.16f, 0.60f, PhysicsMaterialCombine.Average);
+        PhysicsMaterial lightPowderMat = CreateAndSavePhysicsMaterial("LightPowderMat", 0.06f, 0.08f, 0.66f, PhysicsMaterialCombine.Average);
+        PhysicsMaterial fullPowderMat = CreateAndSavePhysicsMaterial("FullPowderMat", 0.018f, 0.022f, 0.71f, PhysicsMaterialCombine.Average);
 
-        // 4. Camera Setup (Top-Down Orthographic)
+        // 4. Camera Setup (Deep Rich Midnight-Navy Glassy Backdrop)
         GameObject camObj = new GameObject("Main Camera");
         camObj.tag = "MainCamera";
         Camera cam = camObj.AddComponent<Camera>();
         camObj.AddComponent<AudioListener>();
-        cam.transform.position = new Vector3(0f, 14f, 0.15f);
+        cam.transform.position = new Vector3(0f, 14f, 0.12f);
         cam.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
         cam.orthographic = true;
-        cam.orthographicSize = 6.8f;
+        cam.orthographicSize = 7.2f;
         cam.nearClipPlane = 0.1f;
         cam.farClipPlane = 40f;
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color(0.045f, 0.042f, 0.042f);
+        cam.backgroundColor = new Color(0.055f, 0.090f, 0.145f); // Elegant deep midnight-teal backdrop
 
-        // 5. Soft Warm Studio Overhead Lighting
+        // 5. Warm Studio Overhead Lighting
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.45f, 0.43f, 0.41f);
+        RenderSettings.ambientLight = new Color(0.52f, 0.50f, 0.48f);
 
         GameObject mainLightObj = new GameObject("Key Directional Light");
         Light keyLight = mainLightObj.AddComponent<Light>();
         keyLight.type = LightType.Directional;
         mainLightObj.transform.rotation = Quaternion.Euler(84f, -15f, 0f);
-        keyLight.color = new Color(1.0f, 0.97f, 0.93f);
-        keyLight.intensity = 0.82f;
+        keyLight.color = new Color(1.0f, 0.98f, 0.94f);
+        keyLight.intensity = 0.78f;
         keyLight.shadows = LightShadows.Soft;
-        keyLight.shadowStrength = 0.28f;
+        keyLight.shadowStrength = 0.25f;
 
-        // 6. Board Surface & Ultra-Slim Sleek Frame (wallThick = 0.24!)
+        // 6. Board Surface & Wider Rounded-Corner Rosewood Frame (wallThick = 0.45, cornerR = 0.72)
         GameObject boardRoot = new GameObject("CarromBoard");
 
         GameObject surfaceQuad = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -93,17 +105,32 @@ public class CarromSceneBuilder : MonoBehaviour
         DestroyImmediate(surfaceQuad.GetComponent<MeshCollider>());
 
         float halfBoard = 5.0f;
-        float wallThick = 0.24f; // Very slim border as requested
-        float wallHeight = 0.44f;
-        float outerSize = (halfBoard + wallThick) * 2f; // 10.48
+        float wallThick = 0.45f; // Slightly wider, substantial luxury wood border
+        float wallHeight = 0.48f;
+        float outerHalf = halfBoard + wallThick; // 5.45 -> total 10.90
+        float cornerRadius = 0.72f;
 
-        GameObject backing = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        backing.name = "BoardBacking";
-        backing.transform.SetParent(boardRoot.transform);
-        backing.transform.position = new Vector3(0f, -0.32f, 0f);
-        backing.transform.localScale = new Vector3(outerSize, 0.60f, outerSize);
-        backing.GetComponent<Renderer>().sharedMaterial = frameMat;
-        DestroyImmediate(backing.GetComponent<BoxCollider>());
+        // Rounded outer frame mesh + saved asset
+        Mesh frameMesh = CreateRoundedFrameMesh(halfBoard, outerHalf, cornerRadius, wallHeight, -0.32f, 0.16f);
+        AssetDatabase.CreateAsset(frameMesh, Path.Combine(GenDir, "RoundedFrameMesh.asset"));
+        GameObject frameVisual = new GameObject("RoundedWoodFrame");
+        frameVisual.transform.SetParent(boardRoot.transform);
+        frameVisual.AddComponent<MeshFilter>().sharedMesh = frameMesh;
+        frameVisual.AddComponent<MeshRenderer>().sharedMaterial = frameMat;
+
+        // Rounded gold inlay strip along the frame top
+        Mesh trimMesh = CreateRoundedTrimMesh(outerHalf - 0.14f, outerHalf - 0.08f, cornerRadius - 0.10f, 0.166f);
+        AssetDatabase.CreateAsset(trimMesh, Path.Combine(GenDir, "RoundedGoldTrimMesh.asset"));
+        GameObject trimVisual = new GameObject("RoundedGoldTrim");
+        trimVisual.transform.SetParent(boardRoot.transform);
+        trimVisual.AddComponent<MeshFilter>().sharedMesh = trimMesh;
+        trimVisual.AddComponent<MeshRenderer>().sharedMaterial = goldMat;
+
+        // Physics Wall Colliders strictly at +-5.0 playfield boundary
+        CreateColliderWall(boardRoot.transform, "Wall_Top", new Vector3(0f, 0.15f, halfBoard + wallThick * 0.5f), new Vector3(outerHalf * 2f, 0.8f, wallThick), wallPhysMat);
+        CreateColliderWall(boardRoot.transform, "Wall_Bottom", new Vector3(0f, 0.15f, -(halfBoard + wallThick * 0.5f)), new Vector3(outerHalf * 2f, 0.8f, wallThick), wallPhysMat);
+        CreateColliderWall(boardRoot.transform, "Wall_Left", new Vector3(-(halfBoard + wallThick * 0.5f), 0.15f, 0f), new Vector3(wallThick, 0.8f, halfBoard * 2f), wallPhysMat);
+        CreateColliderWall(boardRoot.transform, "Wall_Right", new Vector3(halfBoard + wallThick * 0.5f, 0.15f, 0f), new Vector3(wallThick, 0.8f, halfBoard * 2f), wallPhysMat);
 
         GameObject powderOverlay = GameObject.CreatePrimitive(PrimitiveType.Quad);
         powderOverlay.name = "PowderOverlay";
@@ -115,22 +142,8 @@ public class CarromSceneBuilder : MonoBehaviour
         powderOverlay.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         DestroyImmediate(powderOverlay.GetComponent<MeshCollider>());
 
-        // Slim Frame Walls (inner boundary strictly at +-5.0)
-        CreateWall(boardRoot.transform, "Wall_Top", new Vector3(0f, wallHeight * 0.35f, halfBoard + wallThick * 0.5f), new Vector3(outerSize, wallHeight, wallThick), frameMat, wallPhysMat);
-        CreateWall(boardRoot.transform, "Wall_Bottom", new Vector3(0f, wallHeight * 0.35f, -(halfBoard + wallThick * 0.5f)), new Vector3(outerSize, wallHeight, wallThick), frameMat, wallPhysMat);
-        CreateWall(boardRoot.transform, "Wall_Left", new Vector3(-(halfBoard + wallThick * 0.5f), wallHeight * 0.35f, 0f), new Vector3(wallThick, wallHeight, halfBoard * 2f), frameMat, wallPhysMat);
-        CreateWall(boardRoot.transform, "Wall_Right", new Vector3(halfBoard + wallThick * 0.5f, wallHeight * 0.35f, 0f), new Vector3(wallThick, wallHeight, halfBoard * 2f), frameMat, wallPhysMat);
-
-        // Hairline satin gold inlay trim along the slim frame
-        float trimY = wallHeight * 0.35f + wallHeight * 0.5f + 0.006f;
-        float trimOffset = halfBoard + wallThick * 0.5f;
-        CreateTrimBar(boardRoot.transform, "GoldTrim_Top", new Vector3(0f, trimY, trimOffset), new Vector3(outerSize - 0.18f, 0.015f, 0.035f), goldMat);
-        CreateTrimBar(boardRoot.transform, "GoldTrim_Bottom", new Vector3(0f, trimY, -trimOffset), new Vector3(outerSize - 0.18f, 0.015f, 0.035f), goldMat);
-        CreateTrimBar(boardRoot.transform, "GoldTrim_Left", new Vector3(-trimOffset, trimY, 0f), new Vector3(0.035f, 0.015f, outerSize - 0.18f), goldMat);
-        CreateTrimBar(boardRoot.transform, "GoldTrim_Right", new Vector3(trimOffset, trimY, 0f), new Vector3(0.035f, 0.015f, outerSize - 0.18f), goldMat);
-
         // 7. Pockets (4 Corners with Visible Woven Cotton Basket Net)
-        float pocketOffset = 4.35f;
+        float pocketOffset = 4.34f;
         CreatePocket(boardRoot.transform, "Pocket_TopLeft", new Vector3(-pocketOffset, 0.01f, pocketOffset), pitMat, netMat);
         CreatePocket(boardRoot.transform, "Pocket_TopRight", new Vector3(pocketOffset, 0.01f, pocketOffset), pitMat, netMat);
         CreatePocket(boardRoot.transform, "Pocket_BottomLeft", new Vector3(-pocketOffset, 0.01f, -pocketOffset), pitMat, netMat);
@@ -169,7 +182,7 @@ public class CarromSceneBuilder : MonoBehaviour
 
         // 10. Striker Setup
         GameObject strikerObj = new GameObject("Striker");
-        strikerObj.transform.position = new Vector3(0f, 0.08f, -3.55f);
+        strikerObj.transform.position = new Vector3(0f, 0.08f, -3.56f);
 
         GameObject strikerVisual = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         strikerVisual.name = "Visual";
@@ -198,7 +211,6 @@ public class CarromSceneBuilder : MonoBehaviour
 
         strikerObj.AddComponent<LineRenderer>();
         AimLine aimLine = strikerObj.AddComponent<AimLine>();
-        aimLine.strikerCastRadius = 0.40f;
         StrikerController strikerCtrl = strikerObj.AddComponent<StrikerController>();
         strikerCtrl.aimLine = aimLine;
 
@@ -209,14 +221,14 @@ public class CarromSceneBuilder : MonoBehaviour
         gm.powderSystem = powderSys;
         gm.mainCamera = cam;
 
-        // 12. Arabic Mobile HUD with Dual Wide Circular-Knob Sliders
-        BuildArabicMobileHUD(gm, strikerCtrl, knobSprite, trackSprite);
+        // 12. Glassy Vibrant Arabic HUD
+        BuildGlassyArabicHUD(gm, strikerCtrl, knobSprite, trackSprite, glassPanelSprite, cyanBtnSprite, crimsonBtnSprite);
 
         EditorSceneManager.SaveScene(newScene, ScenePath);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
-        Debug.Log("Carrom 3D Arabic Luxury Scene Built & Saved at " + ScenePath);
+        Debug.Log("Carrom 3D Glassy Light-Wood Arabic Scene Built & Saved at " + ScenePath);
     }
 
     [MenuItem("Carrom/Build Android APK & Install")]
@@ -317,28 +329,174 @@ public class CarromSceneBuilder : MonoBehaviour
         if (p != null && p.CanWrite) p.SetValue(null, val);
     }
 
-    // --- Helper Builders ---
+    // --- Procedural 3D Rounded Frame & Gold Trim Mesh Generators ---
 
-    private static void CreateWall(Transform parent, string name, Vector3 pos, Vector3 scale, Material mat, PhysicsMaterial physMat)
+    private static List<Vector2> BuildRoundedRectOutline(float halfSize, float radius, int cornerSegs)
     {
-        GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        wall.name = name;
-        wall.transform.SetParent(parent);
-        wall.transform.position = pos;
-        wall.transform.localScale = scale;
-        wall.GetComponent<Renderer>().sharedMaterial = mat;
-        wall.GetComponent<BoxCollider>().sharedMaterial = physMat;
+        List<Vector2> pts = new List<Vector2>();
+        float inner = halfSize - radius;
+        Vector2[] centers = {
+            new Vector2(inner, inner),
+            new Vector2(-inner, inner),
+            new Vector2(-inner, -inner),
+            new Vector2(inner, -inner)
+        };
+        float[] startAngles = { 0f, Mathf.PI * 0.5f, Mathf.PI, Mathf.PI * 1.5f };
+
+        for (int c = 0; c < 4; c++)
+        {
+            for (int s = 0; s <= cornerSegs; s++)
+            {
+                float a = startAngles[c] + (Mathf.PI * 0.5f) * ((float)s / cornerSegs);
+                pts.Add(centers[c] + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius);
+            }
+        }
+        return pts;
     }
 
-    private static void CreateTrimBar(Transform parent, string name, Vector3 pos, Vector3 scale, Material mat)
+    private static List<Vector2> BuildSquareOutlineMatching(float halfSize, int cornerSegs)
     {
-        GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        bar.name = name;
-        bar.transform.SetParent(parent);
-        bar.transform.position = pos;
-        bar.transform.localScale = scale;
-        bar.GetComponent<Renderer>().sharedMaterial = mat;
-        DestroyImmediate(bar.GetComponent<BoxCollider>());
+        // Matches point count of BuildRoundedRectOutline for clean quad strip bridging
+        List<Vector2> pts = new List<Vector2>();
+        List<Vector2> outerSample = BuildRoundedRectOutline(halfSize, 0.25f, cornerSegs);
+        for (int i = 0; i < outerSample.Count; i++)
+        {
+            Vector2 p = outerSample[i];
+            float m = Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y));
+            pts.Add(p * (halfSize / Mathf.Max(0.0001f, m)));
+        }
+        return pts;
+    }
+
+    private static Mesh CreateRoundedFrameMesh(float innerHalf, float outerHalf, float cornerRadius, float height, float bottomY, float topY)
+    {
+        int segs = 10;
+        List<Vector2> outerPts = BuildRoundedRectOutline(outerHalf, cornerRadius, segs);
+        List<Vector2> innerPts = BuildSquareOutlineMatching(innerHalf, segs);
+        int n = outerPts.Count;
+
+        List<Vector3> verts = new List<Vector3>();
+        List<int> tris = new List<int>();
+
+        // 1. Top ring (between innerPts and outerPts at topY)
+        int topStart = verts.Count;
+        for (int i = 0; i < n; i++)
+        {
+            verts.Add(new Vector3(innerPts[i].x, topY, innerPts[i].y));
+            verts.Add(new Vector3(outerPts[i].x, topY, outerPts[i].y));
+        }
+        for (int i = 0; i < n; i++)
+        {
+            int next = (i + 1) % n;
+            int a = topStart + i * 2;
+            int b = a + 1;
+            int c = topStart + next * 2;
+            int d = c + 1;
+            tris.Add(a); tris.Add(c); tris.Add(b);
+            tris.Add(b); tris.Add(c); tris.Add(d);
+        }
+
+        // 2. Outer skirt (between outerPts at topY and bottomY)
+        int outStart = verts.Count;
+        for (int i = 0; i < n; i++)
+        {
+            verts.Add(new Vector3(outerPts[i].x, topY, outerPts[i].y));
+            verts.Add(new Vector3(outerPts[i].x, bottomY, outerPts[i].y));
+        }
+        for (int i = 0; i < n; i++)
+        {
+            int next = (i + 1) % n;
+            int a = outStart + i * 2;
+            int b = a + 1;
+            int c = outStart + next * 2;
+            int d = c + 1;
+            tris.Add(a); tris.Add(c); tris.Add(b);
+            tris.Add(b); tris.Add(c); tris.Add(d);
+        }
+
+        // 3. Inner cushion walls (between innerPts at topY and 0f)
+        int inStart = verts.Count;
+        for (int i = 0; i < n; i++)
+        {
+            verts.Add(new Vector3(innerPts[i].x, topY, innerPts[i].y));
+            verts.Add(new Vector3(innerPts[i].x, 0f, innerPts[i].y));
+        }
+        for (int i = 0; i < n; i++)
+        {
+            int next = (i + 1) % n;
+            int a = inStart + i * 2;
+            int b = a + 1;
+            int c = inStart + next * 2;
+            int d = c + 1;
+            tris.Add(a); tris.Add(b); tris.Add(c);
+            tris.Add(b); tris.Add(d); tris.Add(c);
+        }
+
+        // 4. Bottom cap under the board (so no light leaks from beneath)
+        int botCenter = verts.Count;
+        verts.Add(new Vector3(0f, bottomY, 0f));
+        int botRing = verts.Count;
+        for (int i = 0; i < n; i++)
+        {
+            verts.Add(new Vector3(outerPts[i].x, bottomY, outerPts[i].y));
+        }
+        for (int i = 0; i < n; i++)
+        {
+            int next = (i + 1) % n;
+            tris.Add(botCenter); tris.Add(botRing + next); tris.Add(botRing + i);
+        }
+
+        Mesh mesh = new Mesh { name = "RoundedWoodFrameMesh" };
+        mesh.SetVertices(verts);
+        mesh.SetTriangles(tris, 0);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    private static Mesh CreateRoundedTrimMesh(float innerHalf, float outerHalf, float radius, float y)
+    {
+        int segs = 10;
+        List<Vector2> outerPts = BuildRoundedRectOutline(outerHalf, radius, segs);
+        List<Vector2> innerPts = BuildRoundedRectOutline(innerHalf, Mathf.Max(0.1f, radius - (outerHalf - innerHalf)), segs);
+        int n = outerPts.Count;
+
+        List<Vector3> verts = new List<Vector3>();
+        List<int> tris = new List<int>();
+        for (int i = 0; i < n; i++)
+        {
+            verts.Add(new Vector3(innerPts[i].x, y, innerPts[i].y));
+            verts.Add(new Vector3(outerPts[i].x, y, outerPts[i].y));
+        }
+        for (int i = 0; i < n; i++)
+        {
+            int next = (i + 1) % n;
+            int a = i * 2;
+            int b = a + 1;
+            int c = next * 2;
+            int d = c + 1;
+            tris.Add(a); tris.Add(c); tris.Add(b);
+            tris.Add(b); tris.Add(c); tris.Add(d);
+        }
+
+        Mesh mesh = new Mesh { name = "RoundedGoldTrimMesh" };
+        mesh.SetVertices(verts);
+        mesh.SetTriangles(tris, 0);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    // --- Helper Builders ---
+
+    private static void CreateColliderWall(Transform parent, string name, Vector3 pos, Vector3 scale, PhysicsMaterial physMat)
+    {
+        GameObject wall = new GameObject(name);
+        wall.transform.SetParent(parent);
+        wall.transform.position = pos;
+        BoxCollider col = wall.AddComponent<BoxCollider>();
+        col.size = scale;
+        col.sharedMaterial = physMat;
     }
 
     private static void CreatePocket(Transform parent, string name, Vector3 pos, Material pitMat, Material netMat)
@@ -349,7 +507,7 @@ public class CarromSceneBuilder : MonoBehaviour
 
         SphereCollider trigger = pocket.AddComponent<SphereCollider>();
         trigger.isTrigger = true;
-        trigger.radius = 0.55f;
+        trigger.radius = 0.62f;
 
         GameObject pit = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         pit.name = "PitDisc";
@@ -371,7 +529,7 @@ public class CarromSceneBuilder : MonoBehaviour
         PocketNet net = pocket.AddComponent<PocketNet>();
         net.netVisual = netObj.transform;
         net.netMeshFilter = mf;
-        net.captureRadius = 0.53f;
+        net.captureRadius = 0.60f;
     }
 
     private static void CreateStone(Transform parent, string name, Vector3 pos, Material mat, Material shadowMat,
@@ -388,7 +546,7 @@ public class CarromSceneBuilder : MonoBehaviour
         visual.GetComponent<Renderer>().sharedMaterial = mat;
         DestroyImmediate(visual.GetComponent<CapsuleCollider>());
 
-        CreateShadowChild(stone.transform, shadowMat, 0.76f);
+        CreateShadowChild(stone.transform, shadowMat, 0.78f);
 
         SphereCollider col = stone.AddComponent<SphereCollider>();
         col.radius = 0.325f;
@@ -404,16 +562,18 @@ public class CarromSceneBuilder : MonoBehaviour
         StonePhysics sp = stone.AddComponent<StonePhysics>();
         sp.stoneType = type;
         sp.noneMaterial = noneMat;
-        sp.lightMaterial = lightMat;
+        sp.lightMaterial = lightPowderMatSafe(lightMat);
         sp.fullMaterial = fullMat;
     }
+
+    private static PhysicsMaterial lightPowderMatSafe(PhysicsMaterial pm) => pm;
 
     private static void CreateShadowChild(Transform parent, Material shadowMat, float size)
     {
         GameObject sh = GameObject.CreatePrimitive(PrimitiveType.Quad);
         sh.name = "ShadowDisc";
         sh.transform.SetParent(parent, false);
-        sh.transform.localPosition = new Vector3(0.02f, -0.072f, -0.02f);
+        sh.transform.localPosition = new Vector3(0.025f, -0.072f, -0.025f);
         sh.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
         sh.transform.localScale = new Vector3(size, size, 1f);
         Renderer r = sh.GetComponent<Renderer>();
@@ -436,8 +596,8 @@ public class CarromSceneBuilder : MonoBehaviour
         main.startLifetime = isAmbient ? 3.5f : 2.0f;
         main.startSpeed = isAmbient ? 0.05f : 0f;
         main.startSize = isAmbient ? 0.05f : 0.075f;
-        main.startColor = new Color(0.95f, 0.93f, 0.88f, isAmbient ? 0.20f : 0.28f);
-        main.maxParticles = isAmbient ? 280 : 550;
+        main.startColor = new Color(0.98f, 0.96f, 0.92f, isAmbient ? 0.22f : 0.30f);
+        main.maxParticles = isAmbient ? 260 : 500;
 
         var emission = ps.emission;
         emission.rateOverTime = isAmbient ? 16f : 0f;
@@ -467,7 +627,8 @@ public class CarromSceneBuilder : MonoBehaviour
         return ps;
     }
 
-    private static void BuildArabicMobileHUD(GameManager gm, StrikerController strikerCtrl, Sprite knobSprite, Sprite trackSprite)
+    private static void BuildGlassyArabicHUD(GameManager gm, StrikerController strikerCtrl,
+        Sprite knobSprite, Sprite trackSprite, Sprite glassPanelSprite, Sprite cyanBtnSprite, Sprite crimsonBtnSprite)
     {
         GameObject esObj = new GameObject("EventSystem");
         esObj.AddComponent<EventSystem>();
@@ -486,78 +647,65 @@ public class CarromSceneBuilder : MonoBehaviour
         if (uiFont == null) uiFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/tahoma.ttf");
         if (uiFont == null) uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
-        Color darkPanel = new Color(0.075f, 0.07f, 0.07f, 0.94f);
-        Color cardFill = new Color(0.14f, 0.135f, 0.13f, 1f);
-        Color goldColor = new Color(0.88f, 0.72f, 0.26f, 1f);
-        Color cyanColor = new Color(0.05f, 0.90f, 0.82f, 1f);
-        Color crimsonColor = new Color(0.68f, 0.11f, 0.14f, 1f);
-        Color ivoryColor = new Color(0.96f, 0.92f, 0.84f, 1f);
+        Color goldBright = new Color(1.0f, 0.85f, 0.35f, 1f);
+        Color cyanBright = new Color(0.55f, 0.98f, 0.96f, 1f);
+        Color ivoryBright = new Color(1.0f, 0.97f, 0.90f, 1f);
+        Color slateText = new Color(0.92f, 0.95f, 1.0f, 1f);
 
-        // --- Top HUD Bar ---
-        GameObject topBar = CreatePanel(canvasObj.transform, "TopHUD", darkPanel,
-            new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
-            new Vector2(0f, -14f), new Vector2(-32f, 224f));
+        // --- Top Glassy HUD Bar ---
+        GameObject topBar = CreateGlassPanel(canvasObj.transform, "TopHUD", glassPanelSprite,
+            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+            new Vector2(0f, -24f), new Vector2(1010f, 240f));
 
-        CreatePanel(topBar.transform, "TopGoldDivider", goldColor,
-            new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),
-            Vector2.zero, new Vector2(0f, 3f));
+        gm.turnText = CreateBoldText(topBar.transform, "TurnText", ArabicShaper.Fix("الدور: اللاعب الأبيض"), uiFont, 44, goldBright,
+            TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(920f, 62f));
 
-        gm.turnText = CreateText(topBar.transform, "TurnText", ArabicShaper.Fix("الدور: اللاعب الأبيض"), uiFont, 40, goldColor,
-            TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(920f, 58f));
+        gm.whiteCountText = CreateBoldText(topBar.transform, "WhiteCountText", ArabicShaper.Fix("الأبيض: 9"), uiFont, 38, ivoryBright,
+            TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-230f, -106f), new Vector2(360f, 54f));
 
-        gm.whiteCountText = CreateText(topBar.transform, "WhiteCountText", ArabicShaper.Fix("الأبيض: 9"), uiFont, 33, ivoryColor,
-            TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-210f, -98f), new Vector2(340f, 48f));
+        gm.blackCountText = CreateBoldText(topBar.transform, "BlackCountText", ArabicShaper.Fix("الأسود: 9"), uiFont, 38, cyanBright,
+            TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(230f, -106f), new Vector2(360f, 54f));
 
-        gm.blackCountText = CreateText(topBar.transform, "BlackCountText", ArabicShaper.Fix("الأسود: 9"), uiFont, 33, new Color(0.80f, 0.80f, 0.82f),
-            TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(210f, -98f), new Vector2(340f, 48f));
-
-        Button powderBtn = CreateButton(topBar.transform, "PowderButton", ArabicShaper.Fix("البودرة: خفيف"), uiFont, 29,
-            cardFill, cyanColor,
-            new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-235f, 46f), new Vector2(400f, 64f));
+        Button powderBtn = CreateGlossyButton(topBar.transform, "PowderButton", ArabicShaper.Fix("البودرة: خفيف"), uiFont, 33,
+            cyanBtnSprite, Color.white,
+            new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-255f, 52f), new Vector2(430f, 74f));
         gm.powderButton = powderBtn;
         gm.powderText = powderBtn.GetComponentInChildren<Text>();
 
-        Button resetBtn = CreateButton(topBar.transform, "ResetButton", ArabicShaper.Fix("إعادة اللعب"), uiFont, 29,
-            crimsonColor, Color.white,
-            new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(215f, 46f), new Vector2(360f, 64f));
+        Button resetBtn = CreateGlossyButton(topBar.transform, "ResetButton", ArabicShaper.Fix("إعادة اللعب"), uiFont, 33,
+            crimsonBtnSprite, Color.white,
+            new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(240f, 52f), new Vector2(390f, 74f));
         gm.resetButton = resetBtn;
 
-        // --- Top Striker Slider Panel (Player 2 / Black) ---
-        GameObject topSliderPanel = CreatePanel(canvasObj.transform, "TopSliderPanel", darkPanel,
+        // --- Floating Glassy Status Banner (right below TopHUD, auto-hidden when idle) ---
+        GameObject bannerObj = CreateGlassPanel(canvasObj.transform, "StatusBanner", glassPanelSprite,
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-            new Vector2(0f, -252f), new Vector2(980f, 148f));
-        CreatePanel(topSliderPanel.transform, "TopSliderGoldLine", goldColor,
-            new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),
-            Vector2.zero, new Vector2(0f, 3f));
-
-        CreateText(topSliderPanel.transform, "TopSliderLabel", ArabicShaper.Fix("مضرب الأسود (يمين - يسار)"), uiFont, 26, new Color(0.82f, 0.82f, 0.85f),
-            TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -26f), new Vector2(780f, 40f));
-
-        strikerCtrl.topSlider = CreateWideStrikerSlider(topSliderPanel.transform, "TopStrikerSlider", knobSprite, trackSprite, goldColor);
-
-        // --- Floating Status Banner (centered cleanly, auto-hidden when idle) ---
-        GameObject bannerObj = CreatePanel(canvasObj.transform, "StatusBanner", new Color(0.06f, 0.06f, 0.07f, 0.92f),
-            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-            new Vector2(0f, -412f), new Vector2(820f, 66f));
-        CreatePanel(bannerObj.transform, "BannerGoldLine", goldColor,
-            new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),
-            Vector2.zero, new Vector2(0f, 2f));
+            new Vector2(0f, -278f), new Vector2(880f, 72f));
         gm.statusBannerContainer = bannerObj;
-        gm.statusBannerText = CreateText(bannerObj.transform, "BannerText", ArabicShaper.Fix("اسحب المضرب للخلف للتصويب والإفلات"), uiFont, 28, cyanColor,
-            TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780f, 56f));
+        gm.statusBannerText = CreateBoldText(bannerObj.transform, "BannerText", ArabicShaper.Fix("اسحب المضرب للخلف للتصويب والإفلات"), uiFont, 32, cyanBright,
+            TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(830f, 62f));
 
-        // --- Bottom Striker Slider Panel (Player 1 / White) ---
-        GameObject bottomSliderPanel = CreatePanel(canvasObj.transform, "BottomSliderPanel", darkPanel,
-            new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-            new Vector2(0f, 42f), new Vector2(980f, 168f));
-        CreatePanel(bottomSliderPanel.transform, "BottomSliderGoldLine", goldColor,
-            new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
-            Vector2.zero, new Vector2(0f, 3f));
+        // --- Top Striker Slider Panel (Player 2 / Black) - Positioned right above the board! ---
+        GameObject topSliderPanel = CreateGlassPanel(canvasObj.transform, "TopSliderPanel", glassPanelSprite,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, 550f), new Vector2(990f, 148f));
+        gm.topSliderPanel = topSliderPanel.GetComponent<RectTransform>();
 
-        CreateText(bottomSliderPanel.transform, "BottomSliderLabel", ArabicShaper.Fix("مضرب الأبيض (يمين - يسار)"), uiFont, 26, goldColor,
-            TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -28f), new Vector2(780f, 40f));
+        CreateBoldText(topSliderPanel.transform, "TopSliderLabel", ArabicShaper.Fix("مضرب الأسود (يمين - يسار)"), uiFont, 29, slateText,
+            TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -26f), new Vector2(820f, 44f));
 
-        strikerCtrl.bottomSlider = CreateWideStrikerSlider(bottomSliderPanel.transform, "BottomStrikerSlider", knobSprite, trackSprite, goldColor);
+        strikerCtrl.topSlider = CreateWideStrikerSlider(topSliderPanel.transform, "TopStrikerSlider", knobSprite, trackSprite, goldBright);
+
+        // --- Bottom Striker Slider Panel (Player 1 / White) - Positioned right below the board! ---
+        GameObject bottomSliderPanel = CreateGlassPanel(canvasObj.transform, "BottomSliderPanel", glassPanelSprite,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, -550f), new Vector2(990f, 148f));
+        gm.bottomSliderPanel = bottomSliderPanel.GetComponent<RectTransform>();
+
+        CreateBoldText(bottomSliderPanel.transform, "BottomSliderLabel", ArabicShaper.Fix("مضرب الأبيض (يمين - يسار)"), uiFont, 29, goldBright,
+            TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -26f), new Vector2(820f, 44f));
+
+        strikerCtrl.bottomSlider = CreateWideStrikerSlider(bottomSliderPanel.transform, "BottomStrikerSlider", knobSprite, trackSprite, goldBright);
     }
 
     private static Slider CreateWideStrikerSlider(Transform parent, string name, Sprite knobSprite, Sprite trackSprite, Color tintColor)
@@ -568,12 +716,11 @@ public class CarromSceneBuilder : MonoBehaviour
         sRect.anchorMin = new Vector2(0.5f, 0f);
         sRect.anchorMax = new Vector2(0.5f, 0f);
         sRect.pivot = new Vector2(0.5f, 0.5f);
-        sRect.anchoredPosition = new Vector2(0f, 54f);
-        sRect.sizeDelta = new Vector2(900f, 88f); // Wide, comfortable touch target
+        sRect.anchoredPosition = new Vector2(0f, 52f);
+        sRect.sizeDelta = new Vector2(910f, 92f);
 
         Slider slider = sliderObj.AddComponent<Slider>();
 
-        // Wide rounded track bar
         GameObject bg = new GameObject("Background");
         bg.transform.SetParent(sliderObj.transform, false);
         Image bgImg = bg.AddComponent<Image>();
@@ -585,23 +732,22 @@ public class CarromSceneBuilder : MonoBehaviour
         }
         else
         {
-            bgImg.color = new Color(0.22f, 0.21f, 0.20f, 1f);
+            bgImg.color = new Color(0.14f, 0.24f, 0.36f, 0.9f);
         }
         RectTransform bgRect = bg.GetComponent<RectTransform>();
         bgRect.anchorMin = new Vector2(0f, 0.5f);
         bgRect.anchorMax = new Vector2(1f, 0.5f);
         bgRect.pivot = new Vector2(0.5f, 0.5f);
-        bgRect.sizeDelta = new Vector2(0f, 32f); // Thick wide bar
+        bgRect.sizeDelta = new Vector2(0f, 40f);
 
         GameObject handleArea = new GameObject("Handle Slide Area");
         handleArea.transform.SetParent(sliderObj.transform, false);
         RectTransform haRect = handleArea.AddComponent<RectTransform>();
         haRect.anchorMin = Vector2.zero;
         haRect.anchorMax = Vector2.one;
-        haRect.offsetMin = new Vector2(44f, 0f);
-        haRect.offsetMax = new Vector2(-44f, 0f);
+        haRect.offsetMin = new Vector2(46f, 0f);
+        haRect.offsetMax = new Vector2(-46f, 0f);
 
-        // Large crisp circular knob sprite
         GameObject handle = new GameObject("Handle");
         handle.transform.SetParent(handleArea.transform, false);
         Image hImg = handle.AddComponent<Image>();
@@ -616,7 +762,7 @@ public class CarromSceneBuilder : MonoBehaviour
             hImg.color = tintColor;
         }
         RectTransform hRect = handle.GetComponent<RectTransform>();
-        hRect.sizeDelta = new Vector2(82f, 82f);
+        hRect.sizeDelta = new Vector2(86f, 86f);
 
         slider.targetGraphic = hImg;
         slider.handleRect = hRect;
@@ -624,13 +770,26 @@ public class CarromSceneBuilder : MonoBehaviour
         return slider;
     }
 
-    private static GameObject CreatePanel(Transform parent, string name, Color color,
+    private static GameObject CreateGlassPanel(Transform parent, string name, Sprite panelSprite,
         Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 pos, Vector2 size)
     {
         GameObject obj = new GameObject(name);
         obj.transform.SetParent(parent, false);
         Image img = obj.AddComponent<Image>();
-        img.color = color;
+        if (panelSprite != null)
+        {
+            img.sprite = panelSprite;
+            img.type = Image.Type.Sliced;
+            img.color = Color.white;
+        }
+        else
+        {
+            img.color = new Color(0.08f, 0.14f, 0.22f, 0.92f);
+        }
+        Shadow sh = obj.AddComponent<Shadow>();
+        sh.effectColor = new Color(0f, 0f, 0f, 0.55f);
+        sh.effectDistance = new Vector2(0f, -6f);
+
         RectTransform r = obj.GetComponent<RectTransform>();
         r.anchorMin = anchorMin;
         r.anchorMax = anchorMax;
@@ -640,7 +799,7 @@ public class CarromSceneBuilder : MonoBehaviour
         return obj;
     }
 
-    private static Text CreateText(Transform parent, string name, string content, Font font, int size, Color color,
+    private static Text CreateBoldText(Transform parent, string name, string content, Font font, int size, Color color,
         TextAnchor align, Vector2 anchorMin, Vector2 anchorMax, Vector2 pos, Vector2 sizeDelta)
     {
         GameObject obj = new GameObject(name);
@@ -649,8 +808,17 @@ public class CarromSceneBuilder : MonoBehaviour
         txt.text = content;
         txt.font = font;
         txt.fontSize = size;
+        txt.fontStyle = FontStyle.Bold;
         txt.color = color;
         txt.alignment = align;
+
+        Outline ol = obj.AddComponent<Outline>();
+        ol.effectColor = new Color(0.02f, 0.04f, 0.08f, 0.90f);
+        ol.effectDistance = new Vector2(1.8f, -1.8f);
+
+        Shadow sh = obj.AddComponent<Shadow>();
+        sh.effectColor = new Color(0f, 0f, 0f, 0.70f);
+        sh.effectDistance = new Vector2(0f, -3f);
 
         RectTransform r = obj.GetComponent<RectTransform>();
         r.anchorMin = anchorMin;
@@ -661,26 +829,33 @@ public class CarromSceneBuilder : MonoBehaviour
         return txt;
     }
 
-    private static Button CreateButton(Transform parent, string name, string label, Font font, int fontSize,
-        Color bgColor, Color textColor, Vector2 anchorMin, Vector2 anchorMax, Vector2 pos, Vector2 sizeDelta)
+    private static Button CreateGlossyButton(Transform parent, string name, string label, Font font, int fontSize,
+        Sprite btnSprite, Color textColor, Vector2 anchorMin, Vector2 anchorMax, Vector2 pos, Vector2 sizeDelta)
     {
-        GameObject btnObj = CreatePanel(parent, name, bgColor, anchorMin, anchorMax, new Vector2(0.5f, 0.5f), pos, sizeDelta);
+        GameObject btnObj = CreateGlassPanel(parent, name, btnSprite, anchorMin, anchorMax, new Vector2(0.5f, 0.5f), pos, sizeDelta);
         Button btn = btnObj.AddComponent<Button>();
-        CreateText(btnObj.transform, "Label", label, font, fontSize, textColor,
-            TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, sizeDelta);
+        btn.targetGraphic = btnObj.GetComponent<Image>();
+        ColorBlock cb = btn.colors;
+        cb.normalColor = Color.white;
+        cb.highlightedColor = new Color(1.05f, 1.05f, 1.05f, 1f);
+        cb.pressedColor = new Color(0.82f, 0.85f, 0.88f, 1f);
+        btn.colors = cb;
+
+        CreateBoldText(btnObj.transform, "Label", label, font, fontSize, textColor,
+            TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), sizeDelta);
         return btn;
     }
 
-    // --- High-Resolution Tournament Carrom Texture & Sprite Generators ---
+    // --- High-Resolution Warm Light Wood Carrom Board & Glassy Sprite Generators ---
 
-    private static Texture2D GenerateCarromBoardTexture(int size)
+    private static Texture2D GenerateLightWoodBoardTexture(int size)
     {
         Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, true);
-        Color bgWood = new Color(0.055f, 0.052f, 0.050f, 1f);  // Deep Dark Obsidian-Walnut
-        Color gold = new Color(0.88f, 0.72f, 0.25f, 1f);        // Rich Satin Gold
-        Color goldSoft = new Color(0.88f, 0.72f, 0.25f, 0.62f);
-        Color crimson = new Color(0.68f, 0.06f, 0.09f, 1f);     // Deep Ruby Crimson
-        Color pitDark = new Color(0.015f, 0.015f, 0.015f, 1f);
+        Color bgLightWood = new Color(0.79f, 0.60f, 0.37f, 1f); // Warm honey-brown wood (#C9995E)
+        Color lineDark = new Color(0.15f, 0.08f, 0.05f, 1f);    // Deep espresso-mahogany crisp lines
+        Color gold = new Color(0.90f, 0.71f, 0.22f, 1f);        // Rich bright gold accents
+        Color crimson = new Color(0.76f, 0.10f, 0.13f, 1f);     // Vivid crimson
+        Color pitDark = new Color(0.02f, 0.02f, 0.02f, 1f);
 
         Color[] pixels = new Color[size * size];
         float half = size * 0.5f;
@@ -689,11 +864,14 @@ public class CarromSceneBuilder : MonoBehaviour
         {
             for (int x = 0; x < size; x++)
             {
-                float grain = Mathf.PerlinNoise(x * 0.012f, y * 0.003f) * 0.018f
-                            + Mathf.PerlinNoise(x * 0.045f, y * 0.010f) * 0.008f;
+                float grain = Mathf.PerlinNoise(x * 0.010f, y * 0.0025f) * 0.055f
+                            + Mathf.PerlinNoise(x * 0.040f, y * 0.008f) * 0.022f;
                 float dist01 = Vector2.Distance(new Vector2(x, y), new Vector2(half, half)) / (size * 0.72f);
-                float shade = 1.04f - dist01 * 0.16f + grain;
-                pixels[y * size + x] = new Color(bgWood.r * shade, bgWood.g * shade, bgWood.b * shade, 1f);
+                float shade = 1.03f - dist01 * 0.10f + grain - 0.03f;
+                pixels[y * size + x] = new Color(
+                    Mathf.Clamp01(bgLightWood.r * shade),
+                    Mathf.Clamp01(bgLightWood.g * shade),
+                    Mathf.Clamp01(bgLightWood.b * shade), 1f);
             }
         }
         tex.SetPixels(pixels);
@@ -701,40 +879,39 @@ public class CarromSceneBuilder : MonoBehaviour
         float pxPerUnit = size / 10f;
         Vector2 c = new Vector2(half, half);
 
-        // --- Ornate Center Medallion & 8-Pointed Lotus Compass Star ---
-        DrawCircleRing(tex, c, 1.40f * pxPerUnit, 5.5f, gold);
-        DrawCircleRing(tex, c, 1.28f * pxPerUnit, 2.2f, goldSoft);
+        // --- Center Medallion & Bold Ornate 8-Pointed Lotus Compass Star ---
+        DrawCircleRing(tex, c, 1.42f * pxPerUnit, 8.5f, lineDark);
+        DrawCircleRing(tex, c, 1.32f * pxPerUnit, 4.5f, crimson);
+        DrawCircleRing(tex, c, 1.24f * pxPerUnit, 3.0f, gold);
 
-        // 8 pointed star petals (alternating gold & crimson inner diamonds)
         for (int i = 0; i < 8; i++)
         {
             float a = i * Mathf.PI / 4f;
-            float spread = (i % 2 == 0) ? 0.17f : 0.13f;
-            float tipR = (i % 2 == 0) ? 1.23f : 1.05f;
-            Color petalColor = (i % 2 == 0) ? gold : crimson;
+            float spread = (i % 2 == 0) ? 0.19f : 0.14f;
+            float tipR = (i % 2 == 0) ? 1.22f : 1.04f;
+            Color petalColor = (i % 2 == 0) ? lineDark : crimson;
 
             Vector2 pBase = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (0.38f * pxPerUnit);
             Vector2 pTip = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (tipR * pxPerUnit);
-            Vector2 pLeft = c + new Vector2(Mathf.Cos(a - spread), Mathf.Sin(a - spread)) * (0.68f * pxPerUnit);
-            Vector2 pRight = c + new Vector2(Mathf.Cos(a + spread), Mathf.Sin(a + spread)) * (0.68f * pxPerUnit);
+            Vector2 pLeft = c + new Vector2(Mathf.Cos(a - spread), Mathf.Sin(a - spread)) * (0.70f * pxPerUnit);
+            Vector2 pRight = c + new Vector2(Mathf.Cos(a + spread), Mathf.Sin(a + spread)) * (0.70f * pxPerUnit);
 
             DrawFilledQuad(tex, pBase, pLeft, pTip, pRight, petalColor);
-            DrawLine(tex, pBase, pLeft, 2.2f, gold);
-            DrawLine(tex, pLeft, pTip, 2.2f, gold);
-            DrawLine(tex, pTip, pRight, 2.2f, gold);
-            DrawLine(tex, pRight, pBase, 2.2f, gold);
+            DrawLine(tex, pBase, pLeft, 3.2f, gold);
+            DrawLine(tex, pLeft, pTip, 3.2f, gold);
+            DrawLine(tex, pTip, pRight, 3.2f, gold);
+            DrawLine(tex, pRight, pBase, 3.2f, gold);
         }
 
-        // Center Queen Medallion
-        DrawFilledCircle(tex, c, 0.34f * pxPerUnit, crimson);
-        DrawCircleRing(tex, c, 0.34f * pxPerUnit, 4.2f, gold);
-        DrawFilledCircle(tex, c, 0.11f * pxPerUnit, gold);
+        DrawFilledCircle(tex, c, 0.35f * pxPerUnit, crimson);
+        DrawCircleRing(tex, c, 0.35f * pxPerUnit, 5.5f, lineDark);
+        DrawFilledCircle(tex, c, 0.12f * pxPerUnit, gold);
 
-        // --- 4 Baselines (Strictly spaced so red circles NEVER touch!) ---
-        float baseDist = 3.55f * pxPerUnit;
-        float baseSpan = 2.42f * pxPerUnit;
-        float lineHalfGap = 0.18f * pxPerUnit;
-        float endCircleR = 0.185f * pxPerUnit;
+        // --- 4 Baselines: Wider lines, wider spacing, crimson circles fitted snugly BETWEEN lines! ---
+        float baseDist = 3.56f * pxPerUnit;
+        float baseSpan = 2.34f * pxPerUnit;
+        float lineHalfGap = 0.24f * pxPerUnit; // Wider gap between parallel lines (0.48 total)
+        float endCircleR = 0.225f * pxPerUnit; // Fits snugly between the two lines!
 
         for (int side = 0; side < 4; side++)
         {
@@ -743,15 +920,20 @@ public class CarromSceneBuilder : MonoBehaviour
             Vector2 perp = new Vector2(-dir.y, dir.x);
             Vector2 mid = c + perp * baseDist;
 
-            DrawLine(tex, mid - dir * baseSpan + perp * lineHalfGap, mid + dir * baseSpan + perp * lineHalfGap, 4.2f, gold);
-            DrawLine(tex, mid - dir * baseSpan - perp * lineHalfGap, mid + dir * baseSpan - perp * lineHalfGap, 2.5f, gold);
+            // Thicker outer & inner baseline rails
+            DrawLine(tex, mid - dir * baseSpan + perp * lineHalfGap, mid + dir * baseSpan + perp * lineHalfGap, 7.5f, lineDark);
+            DrawLine(tex, mid - dir * baseSpan - perp * lineHalfGap, mid + dir * baseSpan - perp * lineHalfGap, 5.5f, lineDark);
 
+            // Red end circles centered cleanly inside the two parallel rails
             Vector2 endL = mid - dir * baseSpan;
             Vector2 endR = mid + dir * baseSpan;
             DrawFilledCircle(tex, endL, endCircleR, crimson);
-            DrawCircleRing(tex, endL, endCircleR, 3.6f, gold);
+            DrawCircleRing(tex, endL, endCircleR, 4.8f, lineDark);
+            DrawFilledCircle(tex, endL, endCircleR * 0.32f, gold);
+
             DrawFilledCircle(tex, endR, endCircleR, crimson);
-            DrawCircleRing(tex, endR, endCircleR, 3.6f, gold);
+            DrawCircleRing(tex, endR, endCircleR, 4.8f, lineDark);
+            DrawFilledCircle(tex, endR, endCircleR * 0.32f, gold);
         }
 
         // --- 4 Diagonal Foul Arrows + Corner Pockets ---
@@ -760,19 +942,68 @@ public class CarromSceneBuilder : MonoBehaviour
         for (int i = 0; i < 4; i++)
         {
             Vector2 diag = new Vector2(sx[i], sy[i]).normalized;
-            Vector2 start = c + diag * (1.76f * pxPerUnit);
+            Vector2 start = c + diag * (1.80f * pxPerUnit);
             Vector2 end = c + diag * (4.48f * pxPerUnit);
-            DrawLine(tex, start, end, 3.2f, new Color(gold.r, gold.g, gold.b, 0.82f));
+            DrawLine(tex, start, end, 5.2f, lineDark);
 
-            Vector2 arcCenter = c + diag * (4.16f * pxPerUnit);
+            Vector2 arcCenter = c + diag * (4.14f * pxPerUnit);
             float baseAngle = Mathf.Atan2(diag.y, diag.x);
-            DrawArc(tex, arcCenter, 0.38f * pxPerUnit, baseAngle + 0.58f, baseAngle + Mathf.PI * 2f - 0.58f, 3.0f, goldSoft);
+            DrawArc(tex, arcCenter, 0.38f * pxPerUnit, baseAngle + 0.58f, baseAngle + Mathf.PI * 2f - 0.58f, 4.5f, lineDark);
 
-            Vector2 pCenter = c + new Vector2(sx[i] * 4.35f * pxPerUnit, sy[i] * 4.35f * pxPerUnit);
+            Vector2 pCenter = c + new Vector2(sx[i] * 4.34f * pxPerUnit, sy[i] * 4.34f * pxPerUnit);
             DrawFilledCircle(tex, pCenter, 0.55f * pxPerUnit, pitDark);
-            DrawCircleRing(tex, pCenter, 0.57f * pxPerUnit, 5.0f, gold);
+            DrawCircleRing(tex, pCenter, 0.58f * pxPerUnit, 7.5f, lineDark);
+            DrawCircleRing(tex, pCenter, 0.63f * pxPerUnit, 3.0f, gold);
         }
 
+        tex.Apply();
+        return tex;
+    }
+
+    private static Texture2D GenerateGlassPanelTexture(int w, int h, float radius, Color topCol, Color botCol, Color topBorder, Color botBorder)
+    {
+        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, true);
+        float borderThick = 3.2f;
+
+        for (int y = 0; y < h; y++)
+        {
+            float v = (float)y / (h - 1); // 0 = bottom, 1 = top
+            Color grad = Color.Lerp(botCol, topCol, v);
+
+            // Subtle glossy glass reflection band on upper half
+            if (v > 0.52f)
+            {
+                float sheen = Mathf.SmoothStep(0.52f, 0.96f, v) * 0.22f;
+                grad = Color.Lerp(grad, Color.white, sheen);
+            }
+
+            for (int x = 0; x < w; x++)
+            {
+                float cx = Mathf.Clamp(x, radius, w - 1 - radius);
+                float cy = Mathf.Clamp(y, radius, h - 1 - radius);
+                float d = Vector2.Distance(new Vector2(x, y), new Vector2(cx, cy));
+
+                if (d > radius)
+                {
+                    tex.SetPixel(x, y, Color.clear);
+                    continue;
+                }
+
+                float aa = Mathf.Clamp01(radius - d + 0.5f);
+                Color c = grad;
+                if (d > radius - borderThick)
+                {
+                    c = Color.Lerp(botBorder, topBorder, v);
+                }
+                else if (y < 5)
+                {
+                    // Subtle 3D bottom lip depth
+                    c = Color.Lerp(c, botBorder, 0.45f);
+                }
+                c.a *= aa;
+                tex.SetPixel(x, y, c);
+            }
+        }
         tex.Apply();
         return tex;
     }
@@ -781,12 +1012,13 @@ public class CarromSceneBuilder : MonoBehaviour
     {
         Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, true);
         float half = size * 0.5f;
-        Color gold = new Color(0.90f, 0.74f, 0.28f, 1f);
-        Color darkRing = new Color(0.10f, 0.10f, 0.11f, 1f);
-        Color cyanCore = new Color(0.05f, 0.90f, 0.82f, 1f);
+        Color gold = new Color(1.0f, 0.84f, 0.30f, 1f);
+        Color darkRing = new Color(0.06f, 0.14f, 0.22f, 1f);
+        Color cyanCore = new Color(0.08f, 0.94f, 0.88f, 1f);
 
         for (int y = 0; y < size; y++)
         {
+            float v = (float)y / (size - 1);
             for (int x = 0; x < size; x++)
             {
                 float r = Vector2.Distance(new Vector2(x, y), new Vector2(half, half)) / (half - 2f);
@@ -798,39 +1030,17 @@ public class CarromSceneBuilder : MonoBehaviour
 
                 float edgeAA = Mathf.Clamp01((1.0f - r) * (half * 0.35f));
                 Color c;
-                if (r < 0.44f) c = cyanCore;
+                if (r < 0.46f) c = cyanCore;
                 else if (r < 0.62f) c = darkRing;
                 else c = gold;
+
+                // Subtle glossy top highlight on the circular jewel
+                if (v > 0.55f && r < 0.85f)
+                {
+                    c = Color.Lerp(c, Color.white, (v - 0.55f) * 0.45f);
+                }
                 c.a = edgeAA;
                 tex.SetPixel(x, y, c);
-            }
-        }
-        tex.Apply();
-        return tex;
-    }
-
-    private static Texture2D GeneratePillTexture(int w, int h, Color fill, Color border)
-    {
-        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, true);
-        float r = h * 0.5f;
-        for (int y = 0; y < h; y++)
-        {
-            for (int x = 0; x < w; x++)
-            {
-                float cx = Mathf.Clamp(x, r, w - r);
-                float d = Vector2.Distance(new Vector2(x, y), new Vector2(cx, r));
-                if (d > r)
-                {
-                    tex.SetPixel(x, y, Color.clear);
-                }
-                else if (d > r - 3.5f)
-                {
-                    tex.SetPixel(x, y, border);
-                }
-                else
-                {
-                    tex.SetPixel(x, y, fill);
-                }
             }
         }
         tex.Apply();
@@ -882,9 +1092,9 @@ public class CarromSceneBuilder : MonoBehaviour
                 {
                     c = rimColor;
                 }
-                else if (Mathf.Abs(r - 0.72f) < 0.050f || Mathf.Abs(r - 0.44f) < 0.040f || r < 0.16f)
+                else if (Mathf.Abs(r - 0.72f) < 0.052f || Mathf.Abs(r - 0.44f) < 0.042f || r < 0.16f)
                 {
-                    c = Color.Lerp(baseColor, accentColor, 0.92f);
+                    c = Color.Lerp(baseColor, accentColor, 0.94f);
                 }
                 else if (r > 0.52f && r < 0.65f)
                 {
@@ -908,7 +1118,7 @@ public class CarromSceneBuilder : MonoBehaviour
             for (int x = 0; x < size; x++)
             {
                 float r = Vector2.Distance(new Vector2(x, y), new Vector2(half, half)) / half;
-                float alpha = Mathf.SmoothStep(1.0f, 0.55f, r) * 0.72f;
+                float alpha = Mathf.SmoothStep(1.0f, 0.55f, r) * 0.68f;
                 tex.SetPixel(x, y, new Color(0f, 0f, 0f, alpha));
             }
         }
@@ -925,8 +1135,8 @@ public class CarromSceneBuilder : MonoBehaviour
             {
                 float n1 = Mathf.PerlinNoise(x * 0.03f, y * 0.03f);
                 float n2 = Mathf.PerlinNoise(x * 0.12f + 13.7f, y * 0.12f + 7.1f);
-                float dust = Mathf.Clamp01((n1 * 0.65f + n2 * 0.35f) - 0.28f) * 1.25f;
-                tex.SetPixel(x, y, new Color(1f, 0.99f, 0.95f, dust));
+                float dust = Mathf.Clamp01((n1 * 0.65f + n2 * 0.35f) - 0.30f) * 1.25f;
+                tex.SetPixel(x, y, new Color(1f, 0.99f, 0.96f, dust));
             }
         }
         tex.Apply();
@@ -1054,7 +1264,7 @@ public class CarromSceneBuilder : MonoBehaviour
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
 
-    private static Sprite SaveSprite(Texture2D tex, string fileName, bool nineSlice)
+    private static Sprite SaveSprite(Texture2D tex, string fileName, bool nineSlice, Vector4 border)
     {
         string path = Path.Combine(GenDir, fileName);
         File.WriteAllBytes(path, tex.EncodeToPNG());
@@ -1067,7 +1277,7 @@ public class CarromSceneBuilder : MonoBehaviour
             importer.mipmapEnabled = false;
             if (nineSlice)
             {
-                importer.spriteBorder = new Vector4(24, 12, 24, 12);
+                importer.spriteBorder = border;
             }
             importer.SaveAndReimport();
         }
