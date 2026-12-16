@@ -1,0 +1,43 @@
+# Unity generated folders
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]serSettings/
+.utmp/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# Nested leftover project copies
+New Unity Project/
+New Unity Project (2)/
+Assets/CarromPrototype/
+Assets/CarromPrototype.meta
+Assets/_Recovery/
+Assets/_Recovery.meta
+
+# IDE / VS / OS files
+.vs/
+.vsconfig
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+UpgradeLog.htm
+
+# Builds
+*.apk
+*.aab
+*.unitypackage
